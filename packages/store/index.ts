@@ -101,6 +101,30 @@ export class Store {
 		if (!existsSync(dest) || sha256(readFileSync(dest)) !== ref.sha256)
 			atomic(dest, readFileSync(this.object(ref.sha256)));
 	}
+	bundle(refs: { path: string; sha256: string }[]) {
+		const prefix = refs[0]?.path.split("/").slice(0, 2).join("/");
+		requireThat(
+			prefix &&
+				/^output\/[a-f0-9]{64}$/.test(prefix) &&
+				refs.every((r) => r.path.startsWith(`${prefix}/`)),
+			"BUNDLE_PATH",
+			"Invalid export paths",
+		);
+		const dest = this.path(prefix);
+		if (existsSync(dest)) {
+			for (const ref of refs) this.materialise(ref);
+			return;
+		}
+		const staging = this.path(`output/.bundle-${randomUUID()}`);
+		mkdirSync(staging, { recursive: true });
+		for (const ref of refs)
+			atomic(
+				within(staging, ref.path.slice(prefix.length + 1)),
+				readFileSync(this.object(ref.sha256)),
+			);
+		renameSync(staging, dest);
+	}
+
 	state() {
 		return parse("state", readJson(this.path("state.json")));
 	}

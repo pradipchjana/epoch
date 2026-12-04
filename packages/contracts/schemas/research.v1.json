@@ -1,125 +1,136 @@
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
-	"additionalProperties": false,
-	"type": "object",
-	"required": ["schemaVersion", "sources", "claims"],
-	"properties": {
-		"schemaVersion": {
-			"const": 1,
-			"type": "number"
-		},
-		"sources": {
-			"minItems": 1,
-			"maxItems": 200,
-			"type": "array",
-			"items": {
-				"additionalProperties": false,
-				"type": "object",
-				"required": [
-					"id",
-					"url",
-					"title",
-					"publisher",
-					"accessedAt",
-					"locator",
-					"evidence"
-				],
-				"properties": {
-					"id": {
-						"pattern": "^[a-z][a-z0-9-]{0,63}$",
-						"type": "string"
-					},
-					"url": {
-						"format": "uri",
-						"pattern": "^https?://",
-						"type": "string"
-					},
-					"title": {
-						"minLength": 1,
-						"maxLength": 8192,
-						"pattern": "\\S",
-						"type": "string"
-					},
-					"publisher": {
-						"minLength": 1,
-						"maxLength": 8192,
-						"pattern": "\\S",
-						"type": "string"
-					},
-					"accessedAt": {
-						"format": "date",
-						"type": "string"
-					},
-					"publishedAt": {
-						"format": "date",
-						"type": "string"
-					},
-					"locator": {
-						"minLength": 1,
-						"maxLength": 8192,
-						"pattern": "\\S",
-						"type": "string"
-					},
-					"evidence": {
-						"minLength": 1,
-						"maxLength": 8192,
-						"pattern": "\\S",
-						"type": "string"
-					}
-				}
-			}
-		},
-		"claims": {
-			"minItems": 1,
-			"maxItems": 200,
-			"type": "array",
-			"items": {
-				"additionalProperties": false,
-				"type": "object",
-				"required": [
-					"id",
-					"text",
-					"sourceIds",
-					"confidence",
-					"status",
-					"uncertainty"
-				],
-				"properties": {
-					"id": {
-						"pattern": "^[a-z][a-z0-9-]{0,63}$",
-						"type": "string"
-					},
-					"text": {
-						"minLength": 1,
-						"maxLength": 8192,
-						"pattern": "\\S",
-						"type": "string"
-					},
-					"sourceIds": {
-						"minItems": 1,
-						"maxItems": 200,
-						"type": "array",
-						"items": {
-							"pattern": "^[a-z][a-z0-9-]{0,63}$",
-							"type": "string"
-						}
-					},
-					"confidence": {
-						"type": "string",
-						"enum": ["high", "medium", "low"]
-					},
-					"status": {
-						"type": "string",
-						"enum": ["verified", "disputed"]
-					},
-					"uncertainty": {
-						"minLength": 1,
-						"maxLength": 8192,
-						"pattern": "\\S",
-						"type": "string"
-					}
-				}
-			}
-		}
-	}
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "sources",
+    "claims"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "sources": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "title",
+          "publisher",
+          "accessedAt",
+          "locator",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "pattern": "^https?://",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "publisher": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "accessedAt": {
+            "format": "date",
+            "type": "string"
+          },
+          "publishedAt": {
+            "format": "date",
+            "type": "string"
+          },
+          "locator": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "evidence": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claims": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "sourceIds",
+          "confidence",
+          "status",
+          "uncertainty"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "sourceIds": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "disputed"
+            ]
+          },
+          "uncertainty": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
 }

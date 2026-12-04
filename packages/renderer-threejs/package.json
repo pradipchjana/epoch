@@ -1,0 +1,14 @@
+{
+	"name": "@epoch/renderer-threejs",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": "./index.ts",
+	"dependencies": {
+		"@epoch/core": "workspace:*",
+		"@epoch/contracts": "workspace:*",
+		"playwright-core": "1.61.1",
+		"three": "0.180.0",
+		"@fontsource/barlow": "5.2.8"
+	}
+}

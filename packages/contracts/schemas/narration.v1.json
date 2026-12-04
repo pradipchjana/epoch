@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "samples",
+    "sampleRate",
+    "modelRevision",
+    "provider",
+    "profile",
+    "settings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "samples": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "sampleRate": {
+      "const": 48000,
+      "type": "number"
+    },
+    "modelRevision": {
+      "minLength": 1,
+      "maxLength": 8192,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "provider": {
+      "minLength": 1,
+      "maxLength": 8192,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "profile": {
+      "minLength": 1,
+      "maxLength": 8192,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "settings": {
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

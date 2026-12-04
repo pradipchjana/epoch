@@ -67,4 +67,105 @@ export function relations(
 			"Cover each spoken segment exactly once, in script order",
 		);
 	}
+	if (contract === "scenes") {
+		const bundle = parse("scenes", value),
+			board = parse("storyboard", input("storyboard")),
+			assets = parse("assets", input("assets")).assets;
+		unique(
+			bundle.scenes.map((s) => s.id),
+			"Scene IDs",
+		);
+		requireThat(
+			JSON.stringify(board.shots.map((s) => s.id)) ===
+				JSON.stringify(bundle.scenes.map((s) => s.shotId)),
+			"SHOT_COVERAGE",
+			"Supply scenes in shot order",
+		);
+		for (const s of bundle.scenes) {
+			requireThat(
+				Boolean(s.custom) ===
+					(board.shots.find((shot) => shot.id === s.shotId)?.kind === "custom"),
+				"SCENE_KIND",
+				s.id,
+			);
+			for (const o of s.objects)
+				if (o.textureAsset)
+					requireThat(
+						assets.some((a) => a.id === o.textureAsset && a.role === "texture"),
+						"UNKNOWN_TEXTURE",
+						o.textureAsset,
+					);
+			if (s.custom)
+				requireThat(
+					assets.some(
+						(a) =>
+							a.id === s.custom?.assetId &&
+							a.role === "module" &&
+							a.sha256 === s.custom.sha256,
+					),
+					"MODULE_REVIEW",
+					"Review the exact module hash",
+				);
+		}
+	}
+	if (contract === "review") {
+		const review = parse("review", value),
+			a = parse("alignment", input("alignment"));
+		const required = [
+			"factual",
+			"script",
+			"visual",
+			"motion",
+			"clipping",
+			"voice",
+			"speech-completeness",
+			"music-balance",
+			"word-timing",
+			"rights",
+			"disclosure",
+		];
+		requireThat(
+			required.every((id) => review.checks.some((c) => c.check === id)) &&
+				review.checks.every((c) => c.decision === "pass"),
+			"REVIEW_BLOCKED",
+			"Resolve every required review with evidence",
+			5,
+		);
+		const tech = input("technical-qa") as {
+			status: string;
+			findings: { id: string; severity: string }[];
+		};
+		requireThat(
+			tech.status === "measured" &&
+				tech.findings.every(
+					(f) =>
+						f.severity === "review" &&
+						review.resolutions.some((r) => r.findingId === f.id),
+				),
+			"OPEN_FINDING",
+			"Resolve each flagged interval or recognition difference with evidence",
+			5,
+		);
+		const indices = review.timingSamples.map((s) => s.wordIndex);
+		requireThat(
+			new Set(indices).size === indices.length &&
+				indices.length >= Math.min(20, a.words.length),
+			"TIMING_SAMPLE",
+			"Sample at least 20 distinct words or all words in a shorter clip",
+			5,
+		);
+		requireThat(
+			indices.every((i) => a.words[i]) &&
+				review.timingSamples.filter(
+					(s) =>
+						Math.abs(a.words[s.wordIndex].startSample - s.observedSample) <=
+						7200,
+				).length /
+					indices.length >=
+					0.95,
+			"CAPTION_SYNC",
+			"At least 95% of sampled word starts must fall within 150 ms",
+			5,
+		);
+	}
 }

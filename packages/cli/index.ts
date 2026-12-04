@@ -1,10 +1,18 @@
 #!/usr/bin/env node
+import { Qwen, invoke } from "@epoch/tts-qwen";
+import { mediaExecutors, mediaBinary, renderShot } from "@epoch/media";
+import { fstatSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
-import { EpochError, requireThat } from "@epoch/core";
+import {
+	EpochError,
+	requireThat,
+	Registry,
+	type NarrationProvider,
+} from "@epoch/core";
 import { ContractError, schemas, type Contract } from "@epoch/contracts";
 import { projectDirectory, readJson, Store } from "@epoch/store";
 import { initialise, repository, validate, Workflow } from "@epoch/workflow";
@@ -27,6 +35,7 @@ const names = [
 ];
 const commands = [
 	"doctor",
+	"configure",
 	"init",
 	"next",
 	"status",
@@ -102,14 +111,10 @@ async function main() {
 			writable,
 			runtime: {
 				python: binary("python3", "--version"),
-				ffmpeg: binary("ffmpeg", "-version"),
-				ffprobe: binary("ffprobe", "-version"),
+				ffmpeg: binary(mediaBinary("ffmpeg"), "-version"),
+				ffprobe: binary(mediaBinary("ffprobe"), "-version"),
 			},
-			narration: {
-				available: false,
-				detail:
-					"No benchmarked voice profile configured. See docs/PROGRESS.md.",
-			},
+			narration: await new Qwen().probe(),
 		};
 	}
 	if (command === "init") {
@@ -158,10 +163,63 @@ async function main() {
 		process.exitCode = r.status;
 		return;
 	}
-	const flow = new Workflow(store);
+	const fd = Number(process.env.EPOCH_LOCK_FD);
+	requireThat(
+		Number.isInteger(fd) &&
+			fstatSync(fd).ino === statSync(store.path(".epoch/lock")).ino,
+		"LOCK_REQUIRED",
+		"Use the public CLI entry point",
+		6,
+	);
+	const providers = new Registry<NarrationProvider>();
+	providers.register(new Qwen());
+	const executors = mediaExecutors(
+		providers,
+		async (p, wav, text) => {
+			requireThat(p.id === "qwen-align", "PROVIDER_UNAVAILABLE", p.id, 3);
+			requireThat(
+				process.env.EPOCH_ALIGN_MODEL,
+				"MODEL_UNAVAILABLE",
+				"Configure EPOCH_ALIGN_MODEL",
+				3,
+			);
+			return (
+				await invoke<{ words: { text: string; start: number; end: number }[] }>(
+					{
+						action: "align",
+						model: process.env.EPOCH_ALIGN_MODEL,
+						revision: p.revision,
+						wav,
+						text,
+					},
+				)
+			).words;
+		},
+		async (p, wav) => {
+			requireThat(
+				p.id === "qwen-asr" && process.env.EPOCH_ASR_MODEL,
+				"MODEL_UNAVAILABLE",
+				"Configure a local qwen-asr profile and EPOCH_ASR_MODEL",
+				3,
+			);
+			return (
+				await invoke<{ text: string }>({
+					action: "asr",
+					model: process.env.EPOCH_ASR_MODEL,
+					revision: p.revision,
+					wav,
+				})
+			).text;
+		},
+	);
+	const flow = new Workflow(store, executors);
 	switch (command) {
+		case "configure":
+			return flow.configure(readJson(value("file")));
 		case "next":
-			return flow.next();
+			return flow.next(
+				typeof flags.stage === "string" ? flags.stage : undefined,
+			);
 		case "status":
 			return { status: "ok", ...flow.status() };
 		case "validate": {
@@ -211,6 +269,18 @@ async function main() {
 					"INVALID_ARGUMENT",
 					"Use narration generate",
 				);
+			if ((stage === "render" || stage === "previews") && flags.scene) {
+				requireThat(
+					flow.ready(flow.stage(stage)),
+					"MISSING_PREREQUISITE",
+					stage,
+					3,
+				);
+				return {
+					status: "captured",
+					...(await renderShot(flow, value("scene"), stage === "previews")),
+				};
+			}
 			await flow.execute(stage);
 			return flow.next();
 		}

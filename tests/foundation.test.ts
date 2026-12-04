@@ -186,6 +186,25 @@ describe("foundation", () => {
 		symlinkSync(tmpdir(), store.path("escape"));
 		expect(() => store.path("escape/file")).toThrow();
 	});
+	it("reopens after actual writer death on either side of registry replacement", () => {
+		for (const point of ["before", "after"]) {
+			const { store, cli } = setup();
+			const killed = spawnSync("python3", [
+				join(repository, "packages/store/locked.py"),
+				store.path(".epoch/lock"),
+				process.execPath,
+				join(repository, "tests/crash-writer.ts"),
+				store.root,
+				point,
+			]);
+			expect(killed.signal).toBe("SIGKILL");
+			const next = cli("next");
+			expect(next.status).toBe(0);
+			expect(JSON.parse(next.stdout).task.id).toBe(
+				point === "before" ? "research" : "script",
+			);
+		}
+	});
 	it("rejects DAG cycles, missing dependencies and unsupported provider controls", () => {
 		const s: Stage = { id: "s", owner: "agent", version: 1, deps: ["s"] };
 		expect(() => order([s])).toThrow("Cycle");

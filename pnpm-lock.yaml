@@ -29,9 +29,15 @@ importers:
       '@epoch/core':
         specifier: workspace:*
         version: link:../core
+      '@epoch/media':
+        specifier: workspace:*
+        version: link:../media
       '@epoch/store':
         specifier: workspace:*
         version: link:../store
+      '@epoch/tts-qwen':
+        specifier: workspace:*
+        version: link:../../providers/tts-qwen
       '@epoch/workflow':
         specifier: workspace:*
         version: link:../workflow
@@ -49,6 +55,42 @@ importers:
         version: 3.0.1(ajv@8.18.0)
 
   packages/core: {}
+
+  packages/media:
+    dependencies:
+      '@epoch/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@epoch/core':
+        specifier: workspace:*
+        version: link:../core
+      '@epoch/renderer-threejs':
+        specifier: workspace:*
+        version: link:../renderer-threejs
+      '@epoch/store':
+        specifier: workspace:*
+        version: link:../store
+      '@epoch/workflow':
+        specifier: workspace:*
+        version: link:../workflow
+
+  packages/renderer-threejs:
+    dependencies:
+      '@epoch/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@epoch/core':
+        specifier: workspace:*
+        version: link:../core
+      '@fontsource/barlow':
+        specifier: 5.2.8
+        version: 5.2.8
+      playwright-core:
+        specifier: 1.61.1
+        version: 1.61.1
+      three:
+        specifier: 0.180.0
+        version: 0.180.0
 
   packages/store:
     dependencies:
@@ -70,6 +112,12 @@ importers:
       '@epoch/store':
         specifier: workspace:*
         version: link:../store
+
+  providers/tts-qwen:
+    dependencies:
+      '@epoch/core':
+        specifier: workspace:*
+        version: link:../../packages/core
 
 packages:
 
@@ -285,6 +333,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/barlow@5.2.8':
+    resolution: {integrity: sha512-iuFOnY4OI2cd1STrJ3NdJNzWjhcwv6JarmqfdoZzAmz9g0jTVjES86MNbuBxqVR3ydbTEjo4opEl24GXScRM7w==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -558,6 +609,11 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
+  playwright-core@1.61.1:
+    resolution: {integrity: sha512-h7Qlt6m4REp25qvIdvbDtVmD4LqVXfpRxhORv9L0jzETM05p4fuPJ3dKyuSXQxDSbXnmS79HAgi9589lGSpLkg==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
@@ -583,6 +639,9 @@ packages:
 
   std-env@3.10.0:
     resolution: {integrity: sha512-5GS12FdOZNliM5mAOxFRg7Ir0pWz8MdpYm6AY6VPkGpbA7ZzmbzNcBJQ0GPvvyWgcY7QAhCgf9Uy89I03faLkg==}
+
+  three@0.180.0:
+    resolution: {integrity: sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==}
 
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
@@ -801,6 +860,8 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
+  '@fontsource/barlow@5.2.8': {}
+
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
   '@rollup/rollup-android-arm-eabi@4.69.3':
@@ -1016,6 +1077,8 @@ snapshots:
 
   picomatch@4.0.7: {}
 
+  playwright-core@1.61.1: {}
+
   postcss@8.5.34:
     dependencies:
       nanoid: 3.3.20
@@ -1063,6 +1126,8 @@ snapshots:
   stackback@0.0.2: {}
 
   std-env@3.10.0: {}
+
+  three@0.180.0: {}
 
   tinybench@2.9.0: {}
 

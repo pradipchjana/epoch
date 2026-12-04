@@ -8,6 +8,8 @@
 		"@epoch/workflow": "workspace:*",
 		"@epoch/core": "workspace:*",
 		"@epoch/contracts": "workspace:*",
-		"@epoch/store": "workspace:*"
+		"@epoch/store": "workspace:*",
+		"@epoch/media": "workspace:*",
+		"@epoch/tts-qwen": "workspace:*"
 	}
 }

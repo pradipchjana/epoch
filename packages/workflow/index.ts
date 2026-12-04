@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import {
 	existsSync,
 	mkdirSync,
@@ -125,6 +126,8 @@ export class Workflow {
 		if (s.id === "research") config.push(p.topic, p.language, p.audience);
 		if (s.id === "script") config.push(p.targetDurationSec, p.style);
 		if (s.id === "narration") config.push(p.providers.tts);
+		if (s.id === "alignment") config.push(p.providers.alignment);
+		if (s.id === "technical-qa") config.push(p.providers.asr);
 		if (s.id === "timeline") config.push(p.fps);
 		if (s.id === "render") config.push(p.width, p.height);
 		return sha256(
@@ -164,7 +167,8 @@ export class Workflow {
 					r.status = "stale";
 					changed = true;
 				} else {
-					for (const ref of r.outputs) this.store.materialise(ref);
+					if (s.id === "export") this.store.bundle(r.outputs);
+					else for (const ref of r.outputs) this.store.materialise(ref);
 				}
 			}
 		}
@@ -187,8 +191,17 @@ export class Workflow {
 			skill: s.skill ? `skills/${s.skill}/SKILL.md` : undefined,
 		};
 	}
-	next() {
-		const s = stages.find(
+	next(selected?: string) {
+		if (selected) {
+			const s = this.stage(selected);
+			requireThat(
+				this.ready(s) && this.state.stages[s.id].status !== "completed",
+				"STAGE_UNAVAILABLE",
+				selected,
+				3,
+			);
+		}
+		const s = (selected ? [this.stage(selected)] : stages).find(
 			(s) => this.state.stages[s.id].status !== "completed" && this.ready(s),
 		);
 		if (!s) return { status: "completed", task: null };
@@ -277,10 +290,21 @@ export class Workflow {
 		);
 		relations(s.contract, value, (id) => this.input(id));
 		const outputs: Outputs = [{ path: s.path, bytes: `${canonical(value)}\n` }];
-		if (s.contract === "assets") {
+		if (s.contract === "assets" || s.contract === "thumbnail") {
 			const ids = new Set<string>(),
 				paths = new Set<string>();
-			for (const a of parse("assets", value).assets) {
+			const assets =
+				s.contract === "thumbnail"
+					? [parse("thumbnail", value).asset]
+					: parse("assets", value).assets;
+			if (s.id === "soundtrack")
+				requireThat(
+					assets.filter((a) => a.role === "music").length === 1 &&
+						assets.every((a) => a.role === "music" || a.role === "effect"),
+					"SOUNDTRACK",
+					"Supply one licensed music bed and timed effects",
+				);
+			for (const a of assets) {
 				requireThat(
 					!ids.has(a.id) && !paths.has(a.path),
 					"DUPLICATE_ASSET",
@@ -295,7 +319,18 @@ export class Workflow {
 				);
 				const path = this.store.path(a.path);
 				requireThat(existsSync(path), "ASSET_MISSING", a.path, 3);
+				requireThat(
+					statSync(path).isFile() && statSync(path).size <= 64 * 1024 * 1024,
+					"ASSET_BUDGET",
+					"Expected a regular file under 64 MiB",
+				);
 				const bytes = readFileSync(path);
+				if (s.id === "thumbnail")
+					requireThat(
+						bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")),
+						"THUMBNAIL_FORMAT",
+						"Provide a PNG thumbnail",
+					);
 				requireThat(sha256(bytes) === a.sha256, "ASSET_HASH", a.path, 3);
 				outputs.push({ path: `media/${s.id}/${a.path.slice(8)}`, bytes });
 			}
@@ -304,6 +339,45 @@ export class Workflow {
 		this.finish(s, outputs);
 		return this.next();
 	}
+	configure(value: unknown) {
+		const config = parse("providerProfile", value);
+		if (config.assetPath) {
+			requireThat(
+				config.assetPath.startsWith("imports/"),
+				"ASSET_PATH",
+				"Import media under imports/",
+			);
+			const path = this.store.path(config.assetPath);
+			requireThat(
+				statSync(path).isFile() && statSync(path).size <= 64 * 1024 * 1024,
+				"ASSET_BUDGET",
+				path,
+			);
+			const bytes = readFileSync(path);
+			requireThat(
+				sha256(bytes) === config.revision,
+				"ASSET_HASH",
+				config.assetPath,
+			);
+			this.store.put(bytes);
+		}
+		const revision = this.store.put(canonical(config));
+		if (config.kind === "tts")
+			this.project.providers.tts = {
+				id: config.id,
+				profile: config.profile,
+				revision,
+			};
+		else this.project.providers[config.kind] = { id: config.id, revision };
+		atomic(
+			this.store.path("project.json"),
+			`${JSON.stringify(this.project, null, 2)}\n`,
+		);
+		this.checkpoint();
+		this.refresh();
+		return this.next();
+	}
+
 	approve(
 		id: string,
 		digest: string,
@@ -381,6 +455,18 @@ export class Workflow {
 		let outputs: Outputs;
 		try {
 			outputs = await run(this);
+			if (
+				id === "technical-qa" &&
+				JSON.parse(outputs[0].bytes.toString()).status === "blocked"
+			) {
+				this.finish(s, outputs, "failed");
+				for (const ref of r.outputs) this.store.materialise(ref);
+				throw new EpochError(
+					"QA_BLOCKED",
+					"Read qa/technical.json for evidence and repair the indicated stage",
+					5,
+				);
+			}
 		} catch (error) {
 			r.status = "failed";
 			r.error = error instanceof Error ? error.message : String(error);

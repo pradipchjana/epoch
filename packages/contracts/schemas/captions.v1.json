@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "phrases"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "phrases": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "startSample",
+          "endSample",
+          "words"
+        ],
+        "properties": {
+          "startSample": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "endSample": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "words": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "segmentId",
+                "index",
+                "text",
+                "startSample",
+                "endSample"
+              ],
+              "properties": {
+                "segmentId": {
+                  "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                  "type": "string"
+                },
+                "index": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "text": {
+                  "minLength": 1,
+                  "maxLength": 8192,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "startSample": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "endSample": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "confidence": {
+                  "minimum": 0,
+                  "maximum": 1,
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

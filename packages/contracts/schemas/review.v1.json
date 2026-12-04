@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "reviewer",
+    "checks",
+    "resolutions",
+    "timingSamples"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "reviewer": {
+      "minLength": 1,
+      "maxLength": 8192,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "checks": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check",
+          "decision",
+          "evidence",
+          "repair"
+        ],
+        "properties": {
+          "check": {
+            "type": "string",
+            "enum": [
+              "factual",
+              "script",
+              "visual",
+              "motion",
+              "clipping",
+              "voice",
+              "speech-completeness",
+              "music-balance",
+              "word-timing",
+              "rights",
+              "disclosure"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "evidence": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "repair": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "resolutions": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "findingId",
+          "evidence"
+        ],
+        "properties": {
+          "findingId": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "evidence": {
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "timingSamples": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "wordIndex",
+          "observedSample"
+        ],
+        "properties": {
+          "wordIndex": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "observedSample": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

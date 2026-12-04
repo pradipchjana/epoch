@@ -8,7 +8,7 @@
   "scripts": {
     "epoch": "node packages/cli/index.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint packages tests scripts",
+    "lint": "biome lint packages providers tests scripts",
     "test": "vitest run",
     "schemas": "node packages/contracts/export.ts"
   },

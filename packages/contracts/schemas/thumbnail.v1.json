@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "asset"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "asset": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "path",
+        "sha256",
+        "origin",
+        "licence",
+        "attribution",
+        "permittedUse",
+        "approved"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "path": {
+          "pattern": "^[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\\.[a-zA-Z0-9]+$",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "origin": {
+          "minLength": 1,
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "licence": {
+          "minLength": 1,
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "attribution": {
+          "minLength": 1,
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "permittedUse": {
+          "minLength": 1,
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "music",
+            "effect",
+            "texture",
+            "module",
+            "thumbnail"
+          ]
+        },
+        "startSample": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "gainDb": {
+          "minimum": -60,
+          "maximum": 0,
+          "type": "number"
+        }
+      }
+    }
+  }
+}

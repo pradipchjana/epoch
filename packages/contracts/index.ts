@@ -21,7 +21,12 @@ const date = T.String({ format: "date" });
 const nonnegative = T.Integer({ minimum: 0 });
 const enumOf = <A extends readonly string[]>(...values: A) =>
 	T.Unsafe<A[number]>({ type: "string", enum: values });
+const hexColor = T.String({ pattern: "^#[0-9a-fA-F]{6}$" });
 export const style = doc({
+	captionColors: T.Optional(
+		obj({ text: hexColor, active: hexColor, outline: hexColor }),
+	),
+	roughness: T.Optional(T.Number({ minimum: 0, maximum: 1 })),
 	id: idSchema,
 	version: T.String({ pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$" }),
 	renderer: T.Literal("three"),
@@ -54,6 +59,8 @@ export const project = doc({
 	workflowVersion: T.Literal(1),
 	providers: obj({
 		tts: obj({ id: idSchema, profile: idSchema, revision: T.Optional(str) }),
+		alignment: T.Optional(obj({ id: idSchema, revision: sha })),
+		asr: T.Optional(obj({ id: idSchema, revision: sha })),
 	}),
 });
 const source = obj({
@@ -124,6 +131,9 @@ const asset = obj({
 	attribution: str,
 	permittedUse: str,
 	approved: T.Boolean(),
+	role: T.Optional(enumOf("music", "effect", "texture", "module", "thumbnail")),
+	startSample: T.Optional(nonnegative),
+	gainDb: T.Optional(T.Number({ minimum: -60, maximum: 0 })),
 });
 export const assets = doc({ assets: T.Array(asset, { maxItems: 100 }) });
 const ref = obj({ path: str, sha256: sha });
@@ -149,7 +159,162 @@ export const state = doc({
 	revision: nonnegative,
 	stages: T.Record(idSchema, record, { additionalProperties: false }),
 });
+const scalar = T.Number({ minimum: -10000, maximum: 10000 });
+const vec = T.Tuple([scalar, scalar, scalar]);
+const color = T.String({ pattern: "^#[a-fA-F0-9]{6}$" });
+const unit = T.Number({ minimum: 0, maximum: 1 });
+const prop = enumOf(
+	"position.x",
+	"position.y",
+	"position.z",
+	"rotation.x",
+	"rotation.y",
+	"rotation.z",
+	"scale.x",
+	"scale.y",
+	"scale.z",
+);
+const track = obj({
+	target: idSchema,
+	property: prop,
+	keys: list(obj({ at: unit, value: scalar })),
+	ease: enumOf("linear", "smooth"),
+});
+export const scene = doc({
+	id: idSchema,
+	shotId: idSchema,
+	seed: nonnegative,
+	background: color,
+	camera: obj({
+		position: vec,
+		lookAt: vec,
+		fov: T.Number({ minimum: 10, maximum: 110 }),
+	}),
+	light: obj({
+		position: vec,
+		color,
+		intensity: T.Number({ minimum: 0, maximum: 12 }),
+		ambient: unit,
+	}),
+	objects: list(
+		obj({
+			id: idSchema,
+			primitive: enumOf("box", "sphere", "cylinder", "torus", "cone"),
+			color,
+			position: vec,
+			rotation: vec,
+			scale: vec,
+			textureAsset: T.Optional(idSchema),
+		}),
+	),
+	tracks: T.Array(track, { maxItems: 256 }),
+	custom: T.Optional(
+		obj({
+			assetId: idSchema,
+			reviewer: str,
+			sha256: sha,
+			bindings: list(obj({ target: idSchema, property: prop })),
+		}),
+	),
+});
+export const scenes = doc({ scenes: list(scene) });
+const word = obj({
+	segmentId: idSchema,
+	index: nonnegative,
+	text: str,
+	startSample: nonnegative,
+	endSample: nonnegative,
+	confidence: T.Optional(unit),
+});
+export const alignment = doc({
+	sampleRate: T.Literal(48000),
+	samples: nonnegative,
+	words: list(word),
+	provider: str,
+});
+export const timeline = doc({
+	sampleRate: T.Literal(48000),
+	fps: T.Literal(30),
+	samples: nonnegative,
+	totalFrames: nonnegative,
+	scenes: list(
+		obj({ id: idSchema, startFrame: nonnegative, endFrame: nonnegative }),
+	),
+});
+export const captions = doc({
+	phrases: list(
+		obj({
+			startSample: nonnegative,
+			endSample: nonnegative,
+			words: list(word),
+		}),
+	),
+});
+export const narration = doc({
+	samples: nonnegative,
+	sampleRate: T.Literal(48000),
+	modelRevision: str,
+	provider: str,
+	profile: str,
+	settings: T.Record(T.String(), T.Union([T.String(), T.Number()])),
+});
+export const thumbnail = doc({ asset: asset });
+const reviewItem = obj({
+	check: enumOf(
+		"factual",
+		"script",
+		"visual",
+		"motion",
+		"clipping",
+		"voice",
+		"speech-completeness",
+		"music-balance",
+		"word-timing",
+		"rights",
+		"disclosure",
+	),
+	decision: enumOf("pass", "fail"),
+	evidence: str,
+	repair: str,
+});
+export const review = doc({
+	reviewer: str,
+	checks: list(reviewItem),
+	resolutions: T.Array(obj({ findingId: str, evidence: str })),
+	timingSamples: list(
+		obj({ wordIndex: nonnegative, observedSample: nonnegative }),
+	),
+});
+export type Scene = Static<typeof scene>;
+export type Alignment = Static<typeof alignment>;
+export type Timeline = Static<typeof timeline>;
+export type Captions = Static<typeof captions>;
+
+export const providerProfile = doc({
+	kind: enumOf("tts", "alignment", "asr"),
+	id: idSchema,
+	profile: idSchema,
+	revision: sha,
+	origin: str,
+	licence: str,
+	permittedUse: str,
+	speaker: T.Optional(T.String({ pattern: "^[A-Za-z_]{1,30}$" })),
+	assetPath: T.Optional(str),
+	scriptDigest: T.Optional(sha),
+	audioDigest: T.Optional(sha),
+	instructions: T.Optional(str),
+});
+export type ProviderProfile = Static<typeof providerProfile>;
 export const schemas = {
+	providerProfile,
+	scene,
+	scenes,
+	alignment,
+	timeline,
+	captions,
+	narration,
+	thumbnail,
+	review,
 	project,
 	research,
 	script,

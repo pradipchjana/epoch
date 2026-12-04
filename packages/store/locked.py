@@ -21,6 +21,7 @@ def main():
                     startedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(), nonce=str(uuid.uuid4()))
     os.write(fd, json.dumps(metadata).encode())
     os.set_inheritable(fd, True)
+    os.environ["EPOCH_LOCK_FD"] = str(fd)
     os.execv(executable, [executable, *args])
 
 if __name__ == "__main__":

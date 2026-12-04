@@ -1,15 +1,35 @@
 {
-  "schemaVersion":1,"id":"tall-tale-3d","version":"0.1.0","renderer":"three",
-  "palette":["#ffbc69","#396b80","#d76045","#f7eed8"],"background":"#142536",
-  "characters":"Carved wooden figures with large brows, mitten hands and expressive poses.",
-  "materials":"Matte painted timber, brushed brass and satin ceramic. Use silhouettes readable on a phone.",
-  "lighting":"Warm high key and cool fill. Use a rim to separate the subject.",
-  "camera":"Establish the setting, move close for the mechanism and pull back for the payoff.",
-  "motion":"Anticipate major movement, ease at contact and hold long enough for recognition.",
-  "story":"Begin with a physical puzzle. Let an original miniature demonstrate cause and effect.",
-  "narrator":"Curious English storyteller, conversational pace, clear emphasis and a considered pause at the reveal.",
-  "captions":"One short phrase at a time, pale text, amber active word. Keep within the validated safe area.",
-  "music":"Light instrumental pulse with room for narration. Duck beneath every spoken phrase.",
-  "effects":"Use an isolated motivated cue for contact or a reveal. Keep speech intelligible.",
-  "assets":[],"quality":["Check every shot at phone size.","Vary framing and staging with the narrative.","Review voice, music rights and caption placement."]
+  "schemaVersion": 1,
+  "id": "tall-tale-3d",
+  "version": "0.1.0",
+  "renderer": "three",
+  "palette": [
+    "#ffbc69",
+    "#396b80",
+    "#d76045",
+    "#f7eed8"
+  ],
+  "background": "#142536",
+  "characters": "Carved wooden figures with large brows, mitten hands and expressive poses.",
+  "materials": "Matte painted timber, brushed brass and satin ceramic. Use silhouettes readable on a phone.",
+  "lighting": "Warm high key and cool fill. Use a rim to separate the subject.",
+  "camera": "Establish the setting, move close for the mechanism and pull back for the payoff.",
+  "motion": "Anticipate major movement, ease at contact and hold long enough for recognition.",
+  "story": "Begin with a physical puzzle. Let an original miniature demonstrate cause and effect.",
+  "narrator": "Curious English storyteller, conversational pace, clear emphasis and a considered pause at the reveal.",
+  "captions": "One short phrase at a time, pale text, amber active word. Keep within the validated safe area.",
+  "music": "Light instrumental pulse with room for narration. Duck beneath every spoken phrase.",
+  "effects": "Use an isolated motivated cue for contact or a reveal. Keep speech intelligible.",
+  "assets": [],
+  "quality": [
+    "Check every shot at phone size.",
+    "Vary framing and staging with the narrative.",
+    "Review voice, music rights and caption placement."
+  ],
+  "captionColors": {
+    "text": "#fff4dd",
+    "active": "#ffbc69",
+    "outline": "#111827"
+  },
+  "roughness": 0.76
 }

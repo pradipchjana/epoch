@@ -114,7 +114,9 @@
         "timeline"
       ],
       "version": 1,
-      "skill": "animation"
+      "skill": "animation",
+      "contract": "scenes",
+      "path": "scenes/index.json"
     },
     {
       "id": "previews",
@@ -203,7 +205,9 @@
         "previews"
       ],
       "version": 1,
-      "skill": "visual-review"
+      "skill": "visual-review",
+      "contract": "thumbnail",
+      "path": "assets/thumbnail.json"
     },
     {
       "id": "creative-review",
@@ -214,7 +218,9 @@
         "technical-qa"
       ],
       "version": 1,
-      "skill": "quality-assurance"
+      "skill": "quality-assurance",
+      "contract": "review",
+      "path": "qa/review.json"
     },
     {
       "id": "final-approval",
