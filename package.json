@@ -1,0 +1,21 @@
+{
+  "name": "epoch-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.32.1",
+  "engines": { "node": ">=24.13.1 <25" },
+  "scripts": {
+    "epoch": "node packages/cli/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint packages tests scripts",
+    "test": "vitest run",
+    "schemas": "node packages/contracts/export.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.13",
+    "@types/node": "24.10.2",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  }
+}

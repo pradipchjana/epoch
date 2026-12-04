@@ -1,0 +1,77 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"additionalProperties": false,
+	"type": "object",
+	"required": ["schemaVersion", "segments"],
+	"properties": {
+		"schemaVersion": {
+			"const": 1,
+			"type": "number"
+		},
+		"segments": {
+			"minItems": 1,
+			"maxItems": 200,
+			"type": "array",
+			"items": {
+				"additionalProperties": false,
+				"type": "object",
+				"required": [
+					"id",
+					"spokenText",
+					"claimIds",
+					"direction",
+					"pronunciation"
+				],
+				"properties": {
+					"id": {
+						"pattern": "^[a-z][a-z0-9-]{0,63}$",
+						"type": "string"
+					},
+					"spokenText": {
+						"minLength": 1,
+						"maxLength": 8192,
+						"pattern": "\\S",
+						"type": "string"
+					},
+					"claimIds": {
+						"uniqueItems": true,
+						"maxItems": 150,
+						"type": "array",
+						"items": {
+							"pattern": "^[a-z][a-z0-9-]{0,63}$",
+							"type": "string"
+						}
+					},
+					"direction": {
+						"minLength": 1,
+						"maxLength": 8192,
+						"pattern": "\\S",
+						"type": "string"
+					},
+					"pronunciation": {
+						"type": "array",
+						"items": {
+							"additionalProperties": false,
+							"type": "object",
+							"required": ["word", "spokenAs"],
+							"properties": {
+								"word": {
+									"minLength": 1,
+									"maxLength": 8192,
+									"pattern": "\\S",
+									"type": "string"
+								},
+								"spokenAs": {
+									"minLength": 1,
+									"maxLength": 8192,
+									"pattern": "\\S",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

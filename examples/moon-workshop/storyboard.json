@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "shots": [
+    {
+      "id": "roof",
+      "segmentIds": [
+        "puzzle"
+      ],
+      "visualIntent": "A carved stargazer lowers a biscuit beside the crescent. A hinged model rooftop opens to reveal the tabletop.",
+      "cameraIntent": "Begin tight on the crescent. Ease back to show the hand and hinge.",
+      "estimatedSeconds": 11,
+      "assetRequirements": [
+        "original procedural geometry"
+      ],
+      "kind": "declarative"
+    },
+    {
+      "id": "workbench",
+      "segmentIds": [
+        "lamp"
+      ],
+      "visualIntent": "Brass lamp left, matte wooden bead right. Hold a top-down view so the day/night boundary is unmistakable.",
+      "cameraIntent": "Rise above the orbit. Keep light direction fixed in world space.",
+      "estimatedSeconds": 10,
+      "assetRequirements": [
+        "original procedural geometry"
+      ],
+      "kind": "declarative"
+    },
+    {
+      "id": "observer",
+      "segmentIds": [
+        "orbit"
+      ],
+      "visualIntent": "Match-cut to Earth viewpoint. Orbit the bead through crescent, quarter and full with a small vertical offset so Earth never occludes the light.",
+      "cameraIntent": "Anchor camera at the observer and track the bead center.",
+      "estimatedSeconds": 12,
+      "assetRequirements": [
+        "original procedural geometry"
+      ],
+      "kind": "declarative"
+    },
+    {
+      "id": "pullback",
+      "segmentIds": [
+        "return"
+      ],
+      "visualIntent": "Reveal the intact bead and motionless lamp in the same frame. Close the roof on the stargazer and return to the night sky.",
+      "cameraIntent": "Pull back from the globe, then match the opening silhouette.",
+      "estimatedSeconds": 12,
+      "assetRequirements": [
+        "original procedural geometry"
+      ],
+      "kind": "declarative"
+    }
+  ]
+}

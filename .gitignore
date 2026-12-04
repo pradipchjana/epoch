@@ -1,0 +1,7 @@
+node_modules/
+projects/
+.local/
+.cache/
+.venv/
+__pycache__/
+.DS_Store

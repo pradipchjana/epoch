@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "segments": [
+    {
+      "id": "puzzle",
+      "spokenText": "Somebody took a bite out of the Moon. At least, that\u2019s what it looks like from this little wooden rooftop. Let\u2019s take the roof off and see.",
+      "claimIds": [],
+      "direction": "Play the suspicion straight, then invite the viewer in.",
+      "pronunciation": []
+    },
+    {
+      "id": "lamp",
+      "spokenText": "Here\u2019s our Sun: one lamp. Here\u2019s our Moon: one wooden bead. Look from above. Half the bead catches the light. The other half faces away.",
+      "claimIds": [
+        "light"
+      ],
+      "direction": "Slow down on the two objects and pause after above.",
+      "pronunciation": []
+    },
+    {
+      "id": "orbit",
+      "spokenText": "Now put your eye where Earth would be. As the bead travels around you, a thin crescent opens into a half circle, then a bright round face.",
+      "claimIds": [
+        "view"
+      ],
+      "direction": "Build momentum through the three shapes.",
+      "pronunciation": []
+    },
+    {
+      "id": "return",
+      "spokenText": "The lamp never moved. The bead never lost a chip. What changed was your view of its sunlit half. The real Moon repeats that trick about every twenty-nine and a half days.",
+      "claimIds": [
+        "view",
+        "cycle"
+      ],
+      "direction": "Let the physical reveal land before the number.",
+      "pronunciation": []
+    }
+  ]
+}

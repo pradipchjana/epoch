@@ -1,0 +1,136 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"additionalProperties": false,
+	"type": "object",
+	"required": [
+		"schemaVersion",
+		"id",
+		"version",
+		"renderer",
+		"palette",
+		"background",
+		"characters",
+		"materials",
+		"lighting",
+		"camera",
+		"motion",
+		"story",
+		"narrator",
+		"captions",
+		"music",
+		"effects",
+		"assets",
+		"quality"
+	],
+	"properties": {
+		"schemaVersion": {
+			"const": 1,
+			"type": "number"
+		},
+		"id": {
+			"pattern": "^[a-z][a-z0-9-]{0,63}$",
+			"type": "string"
+		},
+		"version": {
+			"pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+			"type": "string"
+		},
+		"renderer": {
+			"const": "three",
+			"type": "string"
+		},
+		"palette": {
+			"minItems": 1,
+			"maxItems": 200,
+			"type": "array",
+			"items": {
+				"pattern": "^#[0-9a-fA-F]{6}$",
+				"type": "string"
+			}
+		},
+		"background": {
+			"pattern": "^#[0-9a-fA-F]{6}$",
+			"type": "string"
+		},
+		"characters": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"materials": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"lighting": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"camera": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"motion": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"story": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"narrator": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"captions": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"music": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"effects": {
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "\\S",
+			"type": "string"
+		},
+		"assets": {
+			"type": "array",
+			"items": {
+				"minLength": 1,
+				"maxLength": 8192,
+				"pattern": "\\S",
+				"type": "string"
+			}
+		},
+		"quality": {
+			"minItems": 1,
+			"maxItems": 200,
+			"type": "array",
+			"items": {
+				"minLength": 1,
+				"maxLength": 8192,
+				"pattern": "\\S",
+				"type": "string"
+			}
+		}
+	}
+}

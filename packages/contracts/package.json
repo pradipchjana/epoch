@@ -1,0 +1,12 @@
+{
+	"name": "@epoch/contracts",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": "./index.ts",
+	"dependencies": {
+		"@sinclair/typebox": "0.34.48",
+		"ajv": "8.18.0",
+		"ajv-formats": "3.0.1"
+	}
+}

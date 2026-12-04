@@ -1,0 +1,13 @@
+{
+	"name": "@epoch/cli",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": "./index.ts",
+	"dependencies": {
+		"@epoch/workflow": "workspace:*",
+		"@epoch/core": "workspace:*",
+		"@epoch/contracts": "workspace:*",
+		"@epoch/store": "workspace:*"
+	}
+}

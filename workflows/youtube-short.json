@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "stages": [
+    {
+      "id": "research",
+      "owner": "agent",
+      "deps": [],
+      "version": 1,
+      "contract": "research",
+      "path": "research/evidence.json",
+      "skill": "research"
+    },
+    {
+      "id": "script",
+      "owner": "agent",
+      "deps": [
+        "research"
+      ],
+      "version": 1,
+      "contract": "script",
+      "path": "script.json",
+      "skill": "script"
+    },
+    {
+      "id": "storyboard",
+      "owner": "agent",
+      "deps": [
+        "script"
+      ],
+      "version": 1,
+      "contract": "storyboard",
+      "path": "storyboard.json",
+      "skill": "storyboard"
+    },
+    {
+      "id": "script-approval",
+      "owner": "human",
+      "deps": [
+        "research",
+        "script",
+        "storyboard"
+      ],
+      "version": 1,
+      "contract": "approval",
+      "path": "reviews/script.json"
+    },
+    {
+      "id": "narration",
+      "owner": "deterministic",
+      "deps": [
+        "script",
+        "script-approval"
+      ],
+      "version": 1
+    },
+    {
+      "id": "voice-audition",
+      "owner": "human",
+      "deps": [
+        "narration"
+      ],
+      "version": 1,
+      "contract": "approval",
+      "path": "reviews/voice.json"
+    },
+    {
+      "id": "alignment",
+      "owner": "deterministic",
+      "deps": [
+        "script",
+        "narration",
+        "voice-audition"
+      ],
+      "version": 1
+    },
+    {
+      "id": "timeline",
+      "owner": "deterministic",
+      "deps": [
+        "alignment",
+        "storyboard"
+      ],
+      "version": 1
+    },
+    {
+      "id": "assets",
+      "owner": "agent",
+      "deps": [
+        "storyboard",
+        "script-approval"
+      ],
+      "version": 1,
+      "contract": "assets",
+      "path": "assets/visual.json",
+      "skill": "scene-design"
+    },
+    {
+      "id": "soundtrack",
+      "owner": "agent",
+      "deps": [
+        "storyboard",
+        "script-approval"
+      ],
+      "version": 1,
+      "contract": "assets",
+      "path": "assets/soundtrack.json",
+      "skill": "audio-production"
+    },
+    {
+      "id": "scenes",
+      "owner": "agent",
+      "deps": [
+        "assets",
+        "timeline"
+      ],
+      "version": 1,
+      "skill": "animation"
+    },
+    {
+      "id": "previews",
+      "owner": "deterministic",
+      "deps": [
+        "scenes",
+        "timeline"
+      ],
+      "version": 1
+    },
+    {
+      "id": "preview-review",
+      "owner": "human",
+      "deps": [
+        "previews"
+      ],
+      "version": 1,
+      "contract": "approval",
+      "path": "reviews/preview.json"
+    },
+    {
+      "id": "captions",
+      "owner": "deterministic",
+      "deps": [
+        "alignment",
+        "timeline"
+      ],
+      "version": 1
+    },
+    {
+      "id": "mix",
+      "owner": "deterministic",
+      "deps": [
+        "narration",
+        "timeline",
+        "soundtrack"
+      ],
+      "version": 1
+    },
+    {
+      "id": "render",
+      "owner": "deterministic",
+      "deps": [
+        "scenes",
+        "timeline",
+        "preview-review",
+        "captions"
+      ],
+      "version": 1
+    },
+    {
+      "id": "compose",
+      "owner": "deterministic",
+      "deps": [
+        "render",
+        "mix"
+      ],
+      "version": 1
+    },
+    {
+      "id": "technical-qa",
+      "owner": "deterministic",
+      "deps": [
+        "compose",
+        "captions",
+        "assets",
+        "soundtrack"
+      ],
+      "version": 1
+    },
+    {
+      "id": "metadata",
+      "owner": "agent",
+      "deps": [
+        "storyboard"
+      ],
+      "version": 1,
+      "contract": "metadata",
+      "path": "metadata.json",
+      "skill": "metadata"
+    },
+    {
+      "id": "thumbnail",
+      "owner": "agent",
+      "deps": [
+        "previews"
+      ],
+      "version": 1,
+      "skill": "visual-review"
+    },
+    {
+      "id": "creative-review",
+      "owner": "agent",
+      "deps": [
+        "compose",
+        "research",
+        "technical-qa"
+      ],
+      "version": 1,
+      "skill": "quality-assurance"
+    },
+    {
+      "id": "final-approval",
+      "owner": "human",
+      "deps": [
+        "creative-review",
+        "technical-qa",
+        "thumbnail",
+        "metadata"
+      ],
+      "version": 1,
+      "contract": "approval",
+      "path": "reviews/final.json"
+    },
+    {
+      "id": "export",
+      "owner": "deterministic",
+      "deps": [
+        "final-approval"
+      ],
+      "version": 1
+    }
+  ]
+}

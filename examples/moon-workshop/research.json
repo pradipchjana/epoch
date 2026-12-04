@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "nasa-phases",
+      "url": "https://science.nasa.gov/moon/moon-phases/",
+      "title": "Moon Phases",
+      "publisher": "NASA Science",
+      "accessedAt": "2026-12-04",
+      "locator": "3 Quick Facts; All Moon Phases; Waxing Crescent; First Quarter; Full Moon",
+      "evidence": "The Sun illuminates the Moon. Orbital position changes the fraction of its illuminated hemisphere visible from Earth. The phase cycle takes about 29.5 days."
+    }
+  ],
+  "claims": [
+    {
+      "id": "light",
+      "text": "The Moon reflects sunlight. Normally the Sun illuminates roughly half its surface.",
+      "sourceIds": [
+        "nasa-phases"
+      ],
+      "confidence": "high",
+      "status": "verified",
+      "uncertainty": "The model depicts ordinary phases outside a lunar eclipse."
+    },
+    {
+      "id": "view",
+      "text": "The visible sunlit fraction changes as the Moon orbits Earth.",
+      "sourceIds": [
+        "nasa-phases"
+      ],
+      "confidence": "high",
+      "status": "verified",
+      "uncertainty": "The model illustrates geometry rather than true scale or orbital speed."
+    },
+    {
+      "id": "cycle",
+      "text": "The cycle of phases repeats in about 29.5 days.",
+      "sourceIds": [
+        "nasa-phases"
+      ],
+      "confidence": "high",
+      "status": "verified",
+      "uncertainty": "This is a rounded average."
+    }
+  ]
+}
